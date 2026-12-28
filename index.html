@@ -92,5 +92,89 @@
     確認
 </button>
   </main>
+  <!-- 密碼驗證程式 -->
+<script>
+  // Supabase 專案網址
+  const SUPABASE_URL =
+    "https://jcchdqiyxjuojcgiiopc.supabase.co";
+
+  // 請在這裡填入 Supabase 的公開 anon key
+  // 絕對不要填入 service_role key
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjY2hkcWl5eGp1b2pjZ2lpb3BjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MzMwNzQsImV4cCI6MjExNDAwOTA3NH0.6dRBtkTfzNZuXk2-fbuygsu48v_LmVFbA4ktaH-7S7Q";
+
+  // 取得網頁上的元素
+  const passwordInput = document.getElementById("password");
+  const confirmButton = document.getElementById("confirmButton");
+
+  // 建立訊息顯示區
+  const message = document.createElement("p");
+  message.id = "message";
+  message.style.color = "#c9a85c";
+  message.style.marginTop = "20px";
+  message.style.textAlign = "center";
+  confirmButton.insertAdjacentElement("afterend", message);
+
+  // 建立影片播放器
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.style.width = "100%";
+  video.style.maxWidth = "800px";
+  video.style.marginTop = "30px";
+  video.style.display = "none";
+  document.querySelector("main").appendChild(video);
+
+  // 按下確認按鈕時執行密碼驗證
+  confirmButton.addEventListener("click", async function () {
+    const password = passwordInput.value;
+
+    if (!password) {
+      message.textContent = "請輸入密碼";
+      return;
+    }
+
+    confirmButton.disabled = true;
+    message.textContent = "正在驗證...";
+
+    try {
+      // 呼叫 Supabase Edge Function
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/unlock-media",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({
+            password: password
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      // 驗證失敗
+      if (!response.ok || !result.success) {
+        message.textContent = result.error || "密碼驗證失敗";
+        return;
+      }
+
+      // 驗證成功，載入影片
+      video.src = result.url;
+      video.style.display = "block";
+      message.textContent = "驗證成功";
+      passwordInput.style.display = "none";
+      confirmButton.style.display = "none";
+
+    } catch (error) {
+      message.textContent = "連線失敗，請稍後再試";
+      console.error(error);
+    } finally {
+      confirmButton.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
