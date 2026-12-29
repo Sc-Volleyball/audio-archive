@@ -164,13 +164,13 @@
         return;
       }
 
-      // 驗證成功，載入影片
-      video.src = result.url;
-      video.style.display = "block";
+      // 驗證成功，載入 Google Drive 影片
+      videoFrame.src = result.url;
+      videoFrame.style.display = "block";
+
       message.textContent = "驗證成功";
       passwordInput.style.display = "none";
       confirmButton.style.display = "none";
-
     } catch (error) {
       message.textContent = "連線失敗，請稍後再試";
       console.error(error);
