@@ -114,16 +114,18 @@
   message.style.marginTop = "20px";
   message.style.textAlign = "center";
   confirmButton.insertAdjacentElement("afterend", message);
-
-  // 建立影片播放器
-  const video = document.createElement("video");
-  video.controls = true;
-  video.playsInline = true;
-  video.style.width = "100%";
-  video.style.maxWidth = "800px";
-  video.style.marginTop = "30px";
-  video.style.display = "none";
-  document.querySelector("main").appendChild(video);
+    
+    // 建立 Google Drive 影片播放器
+    const videoFrame = document.createElement("iframe");
+    videoFrame.allow = "autoplay; fullscreen";
+    videoFrame.allowFullscreen = true;
+    videoFrame.style.width = "100%";
+    videoFrame.style.maxWidth = "800px";
+    videoFrame.style.aspectRatio = "16 / 9";
+    videoFrame.style.marginTop = "30px";
+    videoFrame.style.border = "none";
+    videoFrame.style.display = "none";
+    document.querySelector("main").appendChild(videoFrame);
 
   // 按下確認按鈕時執行密碼驗證
   confirmButton.addEventListener("click", async function () {
